@@ -2,311 +2,214 @@
 
 > Plugins and skills I've built for Claude Code. Install what's useful, study the patterns, build your own.
 
-## Quick Start
-
 ```bash
 # Add the marketplace
 /plugin marketplace add bloknayrb/claudestuff
 
 # Browse and install plugins
 /plugin
+
+# Or install one directly
+/plugin install docket@claudestuff-marketplace
 ```
 
-## What's Here
+## What's here
 
-| Category | Description | Plugins |
-|----------|-------------|---------|
-| **Learning** | How plugins work | example-plugin |
-| **Developer Tools** | Role-based agents, code quality, docs, local CI | professional-agents, anti-slop, documentation-updater, dev-tools |
-| **Office Automation** | Document creation and editing | ms-office-suite |
-| **Personal Finance** | Budgeting, investing, financial planning | personal-finance |
-| **Career Coaching** | Career exploration, resume review, interview prep | career-coach |
-| **Android Development** | Jetpack Compose, Kotlin, architecture, publishing | android-dev |
-| **Image Generation** | AI image prompting for Nano Banana MCP | nanobanana |
-| **Writing** | Learn your style, write in your voice | ghostwriter |
-| **Focus** | Executive function support | focus-tools |
-| **Claude Code Mods** | Subagent model choice and pacing, live panes and hooks inside Claude Code | quartermaster, bridge, claim-ledger, docket |
+Sixteen plugins in two kinds:
 
-## Plugins at a Glance
+- **Claude Code mods** change Claude Code itself: panels, buttons above the prompt, status lines, and checks on
+  tool calls. They need a recent Claude Code with function-hook mods.
+- **Skill, agent and command plugins** give Claude domain knowledge, specialist agents and slash commands. They work
+  in any Claude Code version that supports plugins.
 
-### Which Plugin Should I Look At?
-
-```
-Are you...
-├── Learning how plugins work?
-│   └── → example-plugin (shows all component types)
-│
-├── Building office document automation?
-│   └── → ms-office-suite (PPTX, DOCX, XLSX, PDF skills)
-│
-├── Looking for agent design patterns?
-│   └── → professional-agents (8 role-based agents)
-│
-├── Managing personal finances?
-│   └── → personal-finance (budgeting, investing, planning)
-│
-├── Navigating career decisions?
-│   └── → career-coach (exploration, resume review, interview prep)
-│
-├── Building an Android app?
-│   └── → android-dev (Compose, Kotlin, architecture, publishing)
-│
-├── Updating repo documentation?
-│   └── → documentation-updater (skill: audit, generate, update docs)
-│
-├── Generating images with Nano Banana?
-│   └── → nanobanana (model selection, prompt engineering, visual grounding)
-│
-├── Writing in your own voice?
-│   └── → ghostwriter (learn style, draft, rewrite, critique)
-│
-├── Auditing a branch before PR?
-│   └── → anti-slop (pre-PR quality audit)
-│
-├── Testing GitHub Actions / GitLab CI locally?
-│   └── → dev-tools (wrkflw: validate and run workflows before pushing)
-│
-├── Spending too much on subagents?
-│   └── → quartermaster (pick a model per agent, forecast the five-hour and weekly caps)
-│
-├── Want Claude to queue decisions instead of stopping to ask?
-│   └── → bridge (non-blocking decision pane)
-│
-├── Losing track of what Claude asked you to decide or do?
-│   └── → docket (mod: a list of open asks that clears as you answer)
-│
-├── Want Claude's "tests pass" claims checked against what actually ran?
-│   └── → claim-ledger (mod: flags claims with no evidence)
-│
-└── Overwhelmed and need to focus?
-    └── → focus-tools (identify ONE next action)
-```
-
-### Complexity Ratings
-
-| Plugin | Setup | Customization | Best For |
-|--------|-------|---------------|----------|
-| **example-plugin** | Easy | None needed | Learning plugin structure |
-| **professional-agents** | Easy | Low | Adding role-based agents |
-| **ms-office-suite** | Medium | Low | Office document automation |
-| **personal-finance** | Easy | Low | Personal finance education |
-| **career-coach** | Easy | Low | Career coaching and interview prep |
-| **android-dev** | Easy | Low | Android app development guidance |
-| **nanobanana** | Easy | Medium | Image generation prompting |
-| **ghostwriter** | Easy | Low | Writing in your voice |
-| **anti-slop** | Easy | Low | Pre-PR branch quality audit |
-| **dev-tools** | Easy | Low | Local CI workflow validation and execution |
-| **quartermaster** | Easy | Low | Subagent model choice and usage pacing |
-| **bridge** | Easy | None needed | Answering Claude's decisions without blocking it |
-| **claim-ledger** | Easy | Low | Catching unbacked "tests pass" claims |
-| **docket** | Easy | None needed | Keeping track of what Claude asked you to decide or do |
-| **focus-tools** | Medium | Medium | Executive function support |
-
-**Complexity Key:**
-- **Easy**: Install and use immediately
-- **Medium**: Requires some configuration or dependencies
-
-## Plugins
-
-### example-plugin
-
-**What**: Complete example demonstrating all component types
-
-**Components**: `/hello` command, Code Reviewer agent, Example skill, Post-tool hook, MCP config
-
-**Use for**: Learning how plugins work, starting template for new plugins
+| Plugin | Kind | Use it when you want to… |
+|---|---|---|
+| [docket](#docket) | Mod | keep track of everything Claude said is yours to decide or do |
+| [bridge](#bridge) | Mod | answer Claude's decisions from a pane while it keeps working |
+| [quartermaster](#quartermaster) | Mod | choose a model for each subagent and see a usage cap coming |
+| [claim-ledger](#claim-ledger) | Mod | catch "tests pass" or "I've pushed" when no such run happened |
+| [anti-slop](#anti-slop) | Agent + hook | audit a branch before you open a PR |
+| [dev-tools](#dev-tools) | Command + skill + hook | run GitHub Actions or GitLab CI locally before pushing |
+| [documentation-updater](#documentation-updater) | Skill | audit and update a repo's README, CHANGELOG and code docs |
+| [professional-agents](#professional-agents) | Agents | have role-based agents (tech lead, QA, product owner…) |
+| [android-dev](#android-dev) | Agent + skills | build an Android app with Kotlin and Jetpack Compose |
+| [ms-office-suite](#ms-office-suite) | Skills | create and edit Word, Excel, PowerPoint and PDF files |
+| [ghostwriter](#ghostwriter) | Commands + agent + skill | have Claude learn your writing style and write in it |
+| [nanobanana](#nanobanana) | Skill | write better prompts for the Nano Banana image MCP server |
+| [personal-finance](#personal-finance) | Agents + skills | budget, plan debt payoff, and analyze a portfolio |
+| [career-coach](#career-coach) | Agents + skills | review a résumé, practice interviews, negotiate an offer |
+| [focus-tools](#focus-tools) | Command + skill | get unstuck and find one next action |
+| [example-plugin](#example-plugin) | Everything | learn how a plugin is put together |
 
 ---
 
-### ms-office-suite
+## Claude Code mods
 
-**What**: Office document skills for Claude Code
-
-**Skills**: PPTX, DOCX, Word Styles, XLSX, PDF
-
-**Use for**: Creating and editing Office documents programmatically
-
-**Requires**: Python packages (openpyxl, pypdf, etc.), Node.js, LibreOffice
-
----
-
-### professional-agents
-
-**What**: 8 role-based agents for development and project management
-
-**Agents**: Developer, Tech Lead, Product Owner, UX Designer, QA Reviewer, Researcher, Strategic PM, DOCX Editor
-
-**Use for**: Adding specialized personas, understanding agent design patterns
-
----
-
-### personal-finance
-
-**What**: Personal finance education — budgeting, investing, and financial planning
-
-**Skills**: Budgeting (spending analysis, debt payoff), Investing (three-fund portfolio, tax-advantaged accounts), Financial Planning (priority ladder, net worth, goal projection)
-
-**Agents**: Budget Analyst, Portfolio Analyzer
-
-**Use for**: Budget creation, transaction categorization, portfolio analysis, debt payoff comparison, retirement planning
-
----
-
-### career-coach
-
-**What**: Career development coaching — exploration, resume optimization, and interview preparation
-
-**Skills**: Career Development (GROW model, RIASEC, career ladders), Job Search (ATS optimization, resume writing, networking), Interview Prep (STAR method, mock interviews, salary negotiation)
-
-**Agents**: Career Coach (orchestrator), Resume Reviewer, Mock Interviewer
-
-**Use for**: Career direction, resume review, ATS optimization, behavioral interview practice, salary negotiation, offer comparison
-
----
-
-### android-dev
-
-**What**: Android app development — project setup, Compose UI, architecture, testing, publishing
-
-**Skills**: Android Architecture (MVVM, Hilt, project setup), Compose UI (components, state, navigation), Android Platform (permissions, platform APIs, troubleshooting), Build/Test/Publish (testing pyramid, Gradle, Play Store)
-
-**Agents**: Android Dev (routing agent for all Android tasks)
-
-**Use for**: Building Android apps with Kotlin and Jetpack Compose, from first project to Play Store
-
----
-
-### nanobanana
-
-**What**: Image generation prompting skill for the Nano Banana MCP server
-
-**Skills**: Image Generation (model selection, prompt engineering, visual grounding, cost optimization)
-
-**Use for**: AI image generation with Gemini models — crafting effective prompts, choosing the right model tier, multi-image editing workflows
-
-**Requires**: Nano Banana MCP server configured and running
-
----
-
-### ghostwriter
-
-**What**: Writing style learning and voice profile ghostwriting
-
-**Commands**: `/learn-my-style`, `/ghostwrite`
-
-**Agents**: Ghostwriter (draft, rewrite, critique, tone shift, analyze)
-
-**Skills**: Style Analysis (six dimensions, metavoice synthesis, quantitative metrics)
-
-**Use for**: Learning your writing style from samples, drafting in your voice, rewriting text to match your style, comparing writing against your profile
-
----
-
-### anti-slop
-
-**What**: Pre-PR branch quality audit
-
-**Agents**: anti-slop auditor (checks description-diff alignment, commit hygiene, template compliance)
-
-**Use for**: Catching lazy PRs before they hit review — mismatched descriptions, missing Closes #N, bad commit messages
-
----
-
-### claim-ledger
-
-**What**: A Claude Code mod (function hooks, early access) that checks end-of-turn claims against the tool calls that actually ran
-
-**Commands**: `/claim-ledger` (how often a flagged claim was later backed)
-
-**Use for**: Catching "tests pass" after an edit with no test run, a piped run whose output shows no result, or "I've pushed" with no push
-
----
-
-### dev-tools
-
-**What**: Software-development tooling — the consolidation home for dev-focused plugins, starting with local CI workflow testing
-
-**Commands**: `/wrkflw`
-
-**Skills**: wrkflw (validate and run GitHub Actions / GitLab CI workflows locally)
-
-**Hooks**: Pre-push reminder to validate workflows when the repo has CI files
-
-**Use for**: Catching broken CI before pushing — validate and run `.github/workflows` (and GitLab pipelines) locally with the `wrkflw` CLI
-
-**Requires**: [`wrkflw`](https://github.com/bahdotsh/wrkflw) installed (`cargo install wrkflw` or `brew install wrkflw`); Docker or Podman only for those runtimes
-
----
-
-### quartermaster
-
-**What**: A mod (function hooks) that keeps subagent spending deliberate
-
-**Commands**: `/quartermaster` (guard counts and the five-hour pace)
-
-**Hooks**: soft-denies a spawn with no `model` (re-issue unchanged to run it), and a heavy-model spawn past 75% of the five-hour window; one status line with the projected cap time
-
-**Use for**: Choosing a model per subagent and not hitting the five-hour limit by surprise
-
-**Requires**: Claude Code with mods (function-hook plugins); a subscription for the pace line
-
----
-
-### bridge
-
-**What**: A non-blocking decision queue: Claude posts a decision with its context and keeps working
-
-**Commands**: `/bridge`
-
-**Hooks**: a registered tool `mcp__bridge__decide`, a pane, a band above the prompt
-
-**Use for**: Answering Claude's decisions with one key while it keeps working
-
-**Requires**: Claude Code 2.1.292 or newer (function-hook mods)
-
----
+These four use Claude Code's function-hook mod API, which is early access and changes between releases. Each
+README lists the Claude Code version it was built against.
 
 ### docket
 
-**What**: A list of everything Claude said in prose is yours to decide or do (not AskUserQuestion); each item clears when you answer or act, Claude reports it done, or you dismiss it
+**Never lose an ask that scrolled away.** Docket reads Claude's replies and lists everything it said is yours to
+decide or do: "your call: SQLite or Postgres?", "you'll need to run `gh auth login`". An item clears when you answer
+it or act on it, when Claude reports it done, or when you dismiss it.
 
-**Commands**: `/docket` (open or close the panel), `/docket add <text>`, `/docket clear`, `/docket carry on|off`, `/docket walk` (Claude takes you through what is open), `/docket forget`; **Reply new** on an item answers it in a new Windows Terminal window, and **/btw** asks Claude on the side what an item is about
+![Docket panel with two decisions and one to-do, and the amber button above the prompt](docs/images/docket.png)
 
-**Hooks**: a panel, a clickable button above the prompt, a judge model call after each turn; each conversation's docket is saved and comes back on resume, and `/docket carry on` sends it to the next session in the folder
+- An amber button above the prompt shows how many items are open; click it or type `/docket` to open the panel.
+- Each item has **Reply here**, **/btw** (ask Claude about it on the side), **Done** and **✕**. **Reply new** answers
+  in a new window on Windows.
+- **Walk through** has Claude take you through the open decisions or to-dos one at a time.
+- Vim keys (`j` `k` `h` `l` `g` `o` `dd`), and the list survives `--resume` and can carry to your next session.
 
-**Use for**: Not losing the asks that scroll away in Claude's replies
+Requires Claude Code 2.1.317 or newer. [Full README →](plugins/docket/README.md)
 
-**Requires**: Claude Code 2.1.317 or newer (function-hook mods)
+### bridge
+
+**Decisions without stopping.** Instead of blocking on a question, Claude posts the decision to a queue with its
+context, its options and the one it recommends, then keeps working. You answer from a pane with one key.
+
+![Bridge pane with two pending decisions, each with options, a recommendation and its reasons](docs/images/bridge.png)
+
+- Each card shows the question, context, options, Claude's recommendation, why it recommends it, and why the call is
+  yours rather than Claude's.
+- Keys act on the oldest card: `1`–`4` pick an option, `m` ("Make it so") takes the recommended one, `o` lets you
+  write your own answer.
+- A flag above the prompt counts what is pending; `/bridge` opens the pane.
+
+Requires Claude Code 2.1.292 or newer. [Full README →](plugins/bridge/README.md)
+
+### quartermaster
+
+**Deliberate subagent spending.** Quartermaster asks Claude to choose a model when it spawns a general-purpose
+subagent without one, and warns before a heavy-model spawn late in the five-hour window.
+
+![Quartermaster's /quartermaster report, a 50% toast, a soft-denied Agent call, and the pace status line](docs/images/quartermaster.png)
+
+- **Soft deny:** a spawn with no `model` is refused once with guidance; re-issuing the same call runs it anyway.
+- **Heavy-model guard:** past 75% of the five-hour window, an `opus` or `fable` spawn is refused once, with the
+  reading and the projected cap time.
+- **Pace line:** one status line with when you'll hit the five-hour and weekly caps at the current pace, and how many
+  subagents ran on which model.
+- **`/quartermaster`** shows both windows, burn rate, the guards' counts and the config.
+
+Requires Claude Code 2.1.292 or newer and a subscription that reports rate limits (for the pace line and toasts).
+[Full README →](plugins/quartermaster/README.md)
+
+### claim-ledger
+
+**Claims checked against what actually ran.** When Claude ends a turn saying tests pass, the build is clean, or it
+pushed, Claim Ledger looks for the tool call that backs it and adds a line beneath the answer when there isn't one.
+
+![Claim Ledger flagging "All tests pass" with no test run after the last edit, and "I've pushed" with no git push](docs/images/claim-ledger.png)
+
+- Covers tests, builds and type-checks, and shipping (`git commit`, `git push`, `gh pr create`, merges).
+- Understands masked exit codes (piped into `tail`, `; echo`) and reads the output for a result instead.
+- Makes no model calls and never blocks a tool. With `tellModel` on, Claude sees the flags on its next request.
+- `/claim-ledger` reports how often a flagged claim was later backed.
+
+[Full README →](plugins/claim-ledger/README.md)
+
+> **About these screenshots:** each one is drawn from the mod's own code. The UI tree came from running the plugin
+> under `claude plugin test` (`ui.drawn()` for panes and bands; the returned text for status lines, toasts, denies
+> and notes), then rendered in a terminal-style frame. The window chrome and colors approximate Claude Code; the
+> layout and every word inside the panes are the mod's real output.
 
 ---
 
+## Developer tools
+
+### anti-slop
+
+A pre-PR auditor agent. It checks that the PR description matches the diff, that commits are clean, that the PR
+template is filled in and that `Closes #N` is there when it should be. A hook reminds Claude to run it before `gh pr create`.
+[README →](plugins/anti-slop/README.md)
+
+### dev-tools
+
+`/wrkflw` validates and runs `.github/workflows` and GitLab pipelines locally with the
+[`wrkflw`](https://github.com/bahdotsh/wrkflw) CLI, and a pre-push hook reminds you when the repo has CI files.
+Requires `wrkflw` (`cargo install wrkflw` or `brew install wrkflw`); Docker or Podman only for those runtimes.
+[README →](plugins/dev-tools/README.md)
+
+### documentation-updater
+
+A skill for the whole documentation lifecycle: it detects the project type, audits doc quality, and generates or
+updates README, CHANGELOG, CONTRIBUTING and code docs. [SKILL.md →](skills/documentation-updater/SKILL.md)
+
+### professional-agents
+
+Eight role-based agents: Developer, Tech Lead, Product Owner, UX Designer, QA Reviewer, Researcher, Strategic PM and
+DOCX Editor. Useful as-is and as examples of agent design. [README →](plugins/professional-agents/README.md)
+
+### android-dev
+
+An Android routing agent with four skills: architecture (MVVM, Hilt, project setup), Compose UI (components, state,
+navigation), platform APIs and permissions, and build, test and Play Store publishing.
+[README →](plugins/android-dev/README.md)
+
+## Documents, writing and images
+
+### ms-office-suite
+
+Skills for PPTX, DOCX, Word styles, XLSX and PDF: create and edit Office documents from Claude Code. Requires Python
+packages (openpyxl, pypdf and others), Node.js and LibreOffice. [README →](plugins/ms-office-suite/README.md)
+
+### ghostwriter
+
+`/learn-my-style` builds a named voice profile from your writing samples; `/ghostwrite` and the Ghostwriter agent
+then draft, rewrite, critique and tone-shift text in that voice. [README →](plugins/ghostwriter/README.md)
+
+### nanobanana
+
+A prompting skill for the Nano Banana image-generation MCP server (Gemini image models): model choice, prompt
+structure, visual grounding, multi-image editing and cost. Requires the Nano Banana MCP server.
+[README →](plugins/nanobanana/README.md)
+
+## Personal
+
+### personal-finance
+
+Budgeting, investing and financial-planning skills grounded in Bogleheads principles, plus Budget Analyst and
+Portfolio Analyzer agents: spending analysis, debt payoff comparison, three-fund portfolios, tax-advantaged accounts
+and goal projection. Educational, not financial advice. [README →](plugins/personal-finance/README.md)
+
+### career-coach
+
+A Career Coach agent with Résumé Reviewer and Mock Interviewer agents, and skills for career exploration (GROW,
+RIASEC), job search (ATS keywords, résumé writing, networking) and interviews (STAR practice, salary negotiation).
+[README →](plugins/career-coach/README.md)
+
 ### focus-tools
 
-**What**: Executive function support for getting unstuck
+`/sos` cuts through overwhelm to one next action, backed by an executive-function support skill. It is a reference
+implementation that expects a task state file, so adapt the paths for your setup.
+[README →](plugins/focus-tools/README.md)
 
-**Commands**: `/sos`
+## Learning
 
-**Skills**: executive-function-support
+### example-plugin
 
-**Use for**: Cutting through overwhelm and identifying ONE next action
+One of every component: a `/hello` command, a Code Reviewer agent, an example skill, a post-tool hook and an MCP
+config. Start here to see how a plugin fits together. [README →](plugins/example-plugin/README.md)
 
-**Note**: Reference implementation — expects a task state file. Adapt paths for your setup.
+---
 
-## Standalone Skills
+## Standalone skills
 
-Skills in the `skills/` directory work independently of plugins:
+Skills in [`skills/`](skills/) work without a plugin:
 
 | Skill | Purpose |
 |-------|---------|
-| skill-creation | Guide for creating effective skills |
-| testing-best-practices | Unit/integration test patterns |
-| api-design | RESTful API design principles |
-| security-review | OWASP-based security patterns |
-| documentation-updater | Full-lifecycle doc management: audit, generate, update README/CHANGELOG/CONTRIBUTING/code docs |
+| [skill-creation](skills/skill-creation/) | Guide for creating effective skills |
+| [testing-best-practices](skills/testing-best-practices/) | Unit and integration test patterns |
+| [api-design](skills/api-design/) | RESTful API design principles |
+| [security-review](skills/security-review/) | OWASP-based security patterns |
+| [documentation-updater](skills/documentation-updater/) | Doc audit and generation (also installable as a plugin) |
 
-## Creating Your Own
+## Creating your own
 
-### Minimum Viable Plugin
+### Minimum viable plugin
 
 ```
 my-plugin/
@@ -324,7 +227,7 @@ my-plugin/
 }
 ```
 
-### Adding Components
+### Adding components
 
 | Component | Location | File Format |
 |-----------|----------|-------------|
@@ -334,7 +237,9 @@ my-plugin/
 | Hooks | `hooks/` | `hooks.json` |
 | MCP | root | `.mcp.json` |
 
-See [example-plugin](plugins/example-plugin/) for a complete reference.
+Standard locations are discovered automatically; don't list them in `plugin.json`. See
+[example-plugin](plugins/example-plugin/) for a complete reference, and [docket](plugins/docket/) or
+[bridge](plugins/bridge/) for function-hook mods with tests (`claude plugin test plugins/<name>`).
 
 ## Documentation
 
@@ -349,27 +254,18 @@ See [example-plugin](plugins/example-plugin/) for a complete reference.
 
 This repository is a **showcase**, not a product.
 
-**What that means:**
-- Plugins are reference implementations to study
-- The value is in patterns and documentation
-- Build your own system using these as guides
+- Plugins are reference implementations to study; the value is in the patterns and documentation.
+- Bug fixes and documentation improvements are welcome.
+- Making everything plug-and-play and support SLAs are not goals.
 
-**What contributions are welcome:**
-- Bug fixes
-- Documentation improvements
+## External resources
 
-**What's not the goal:**
-- Making everything "plug and play"
-- Support SLAs
-
-## External Resources
-
-- [Claude Code Documentation](https://docs.claude.com/en/docs/claude-code)
-- [Creating Commands](https://docs.claude.com/en/docs/claude-code/commands)
-- [Creating Agents](https://docs.claude.com/en/docs/claude-code/agents)
-- [Creating Skills](https://docs.claude.com/en/docs/claude-code/skills)
-- [MCP Protocol](https://modelcontextprotocol.io/)
+- [Claude Code documentation](https://docs.claude.com/en/docs/claude-code)
+- [Creating commands](https://docs.claude.com/en/docs/claude-code/commands)
+- [Creating agents](https://docs.claude.com/en/docs/claude-code/agents)
+- [Creating skills](https://docs.claude.com/en/docs/claude-code/skills)
+- [MCP protocol](https://modelcontextprotocol.io/)
 
 ## License
 
-This marketplace and plugins are provided as-is for the Claude Code community.
+This marketplace and its plugins are provided as-is for the Claude Code community.
