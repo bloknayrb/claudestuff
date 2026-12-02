@@ -19,8 +19,8 @@ Sixteen plugins in two kinds:
 
 - **Claude Code mods** change Claude Code itself: panels, buttons above the prompt, status lines, and checks on
   tool calls. They need a recent Claude Code with function-hook mods.
-- **Skill, agent and command plugins** give Claude domain knowledge, specialist agents and slash commands. They work
-  in any Claude Code version that supports plugins.
+- **Skill, agent and command plugins** give Claude domain knowledge, specialist agents and slash commands. They don't
+  need the function-hook mod API.
 
 | Plugin | Kind | Use it when you want to… |
 |---|---|---|
@@ -54,7 +54,7 @@ README lists the Claude Code version it was built against.
 decide or do: "your call: SQLite or Postgres?", "you'll need to run `gh auth login`". An item clears when you answer
 it or act on it, when Claude reports it done, or when you dismiss it.
 
-![Docket panel with two decisions and one to-do, and the amber button above the prompt](docs/images/docket.png)
+![Rendering of docket's own UI output: the Docket panel with two decisions and one to-do, and the amber button above the prompt](docs/images/docket.png)
 
 - An amber button above the prompt shows how many items are open; click it or type `/docket` to open the panel.
 - Each item has **Reply here**, **/btw** (ask Claude about it on the side), **Done** and **✕**. **Reply new** answers
@@ -69,7 +69,7 @@ Requires Claude Code 2.1.317 or newer. [Full README →](plugins/docket/README.m
 **Decisions without stopping.** Instead of blocking on a question, Claude posts the decision to a queue with its
 context, its options and the one it recommends, then keeps working. You answer from a pane with one key.
 
-![Bridge pane with two pending decisions, each with options, a recommendation and its reasons](docs/images/bridge.png)
+![Rendering of bridge's own UI output: the Bridge pane with two pending decisions, each with options, a recommendation and its reasons](docs/images/bridge.png)
 
 - Each card shows the question, context, options, Claude's recommendation, why it recommends it, and why the call is
   yours rather than Claude's.
@@ -84,7 +84,7 @@ Requires Claude Code 2.1.292 or newer. [Full README →](plugins/bridge/README.m
 **Deliberate subagent spending.** Quartermaster asks Claude to choose a model when it spawns a general-purpose
 subagent without one, and warns before a heavy-model spawn late in the five-hour window.
 
-![Quartermaster's /quartermaster report, a 50% toast, a soft-denied Agent call, and the pace status line](docs/images/quartermaster.png)
+![Rendering of quartermaster's own output: the /quartermaster report, a 50% toast, a soft-denied Agent call, and the pace status line](docs/images/quartermaster.png)
 
 - **Soft deny:** a spawn with no `model` is refused once with guidance; re-issuing the same call runs it anyway.
 - **Heavy-model guard:** past 75% of the five-hour window, an `opus` or `fable` spawn is refused once, with the
@@ -101,7 +101,7 @@ Requires Claude Code 2.1.292 or newer and a subscription that reports rate limit
 **Claims checked against what actually ran.** When Claude ends a turn saying tests pass, the build is clean, or it
 pushed, Claim Ledger looks for the tool call that backs it and adds a line beneath the answer when there isn't one.
 
-![Claim Ledger flagging "All tests pass" with no test run after the last edit, and "I've pushed" with no git push](docs/images/claim-ledger.png)
+![Rendering of claim-ledger's own output: Claim Ledger flagging "All tests pass" with no test run after the last edit, and "I've pushed" with no git push](docs/images/claim-ledger.png)
 
 - Covers tests, builds and type-checks, and shipping (`git commit`, `git push`, `gh pr create`, merges).
 - Understands masked exit codes (piped into `tail`, `; echo`) and reads the output for a result instead.
